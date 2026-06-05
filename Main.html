@@ -1,0 +1,267 @@
+
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Productivity Dashboard</title>
+  <style>
+    :root{
+      --bg:#f7f8fb; --card:#ffffff; --muted:#6b7280; --accent:#6b46c1; --success:#10b981;
+      --glass: rgba(255,255,255,0.6);
+    }
+    [data-theme="dark"]{ --bg:#0b1020; --card:#0f1724; --muted:#94a3b8; --accent:#8b5cf6; --success:#34d399; --glass: rgba(255,255,255,0.03); }
+
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:linear-gradient(180deg,var(--bg),#e9eefb); min-height:100vh; color:var(--muted)}
+
+    .container{max-width:1100px;margin:28px auto;display:grid;grid-template-columns:260px 1fr;gap:20px;padding:18px}
+    header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-radius:12px;background:var(--card);box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+    header h1{margin:0;font-size:18px;color:var(--accent)}
+    .top-controls{display:flex;gap:10px;align-items:center}
+    .btn{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:8px 10px;border-radius:8px;cursor:pointer}
+
+    
+    .sidebar{background:var(--card);padding:16px;border-radius:12px;min-height:420px}
+    .section-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px}
+
+    
+    
+    .links{display:flex;flex-direction:column;gap:8px}
+    .link{padding:10px;border-radius:8px;background:var(--glass);border:1px solid rgba(0,0,0,0.04);text-decoration:none;color:var(--muted);font-size:14px}
+
+    
+    main{background:var(--card);padding:16px;border-radius:12px;min-height:420px}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
+
+    
+    .todo-card{padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent)}
+    .todo-input{display:flex;gap:8px}
+    .todo-input input{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)}
+    .todo-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .todo-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.04);background:var(--glass)}
+    .todo-item.completed{opacity:0.6;text-decoration:line-through}
+    .todo-actions{margin-left:auto;display:flex;gap:6px}
+
+    
+    .pomodoro{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;border-radius:10px}
+    .timer{font-size:36px;font-weight:700;color:var(--accent)}
+    .pom-controls{display:flex;gap:8px}
+
+    
+    .notes{display:flex;flex-direction:column;gap:8px}
+    textarea{width:100%;min-height:180px;border-radius:8px;padding:10px;border:1px solid rgba(0,0,0,0.06);resize:vertical}
+
+    footer{grid-column:1/-1;margin-top:14px;padding:12px;border-radius:8px;background:var(--card);display:flex;justify-content:space-between;align-items:center}
+
+    
+    @media (max-width:900px){.container{grid-template-columns:1fr;}.grid{grid-template-columns:1fr}.sidebar{order:2}}
+
+  </style>
+</head>
+<body data-theme="light">
+  <div class="container">
+    <header style="grid-column:1/-1">
+      <h1>Productivity Dashboard</h1>
+      <div class="top-controls">
+        <div style="text-align:right">
+          <div style="font-size:12px;margin-bottom:2px;color:var(--muted)">Aaj ki tareekh</div>
+          <div id="today" style="font-size:13px;font-weight:600;color:var(--muted)"></div>
+        </div>
+        <button id="themeToggle" class="btn">Toggle Theme</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="section">
+        <div class="section-title">Quick Links</div>
+        <div class="links">
+          <a class="link" href="#" onclick="alert('Open your university site or frequently used link')">University</a>
+          <a class="link" href="#" onclick="alert('Open mail')">Email</a>
+          <a class="link" href="#" onclick="alert('Open assignments')">Assignments</a>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="section-title">Pomodoro</div>
+        <div class="pomodoro todo-card">
+          <div id="modeLabel">Work</div>
+          <div class="timer" id="timer">25:00</div>
+          <div class="pom-controls">
+            <button id="startBtn" class="btn">Start</button>
+            <button id="pauseBtn" class="btn">Pause</button>
+            <button id="resetBtn" class="btn">Reset</button>
+          </div>
+          <div style="margin-top:8px;font-size:13px;color:var(--muted)">Work: 25m • Break: 5m</div>
+        </div>
+      </div>
+
+    </aside>
+
+    <main>
+      <div class="grid">
+        <section>
+          <div class="section-title">To-Do List</div>
+          <div class="todo-card">
+            <div class="todo-input">
+              <input id="todoInput" placeholder="Naya task likhiye...">
+              <button id="addTodo" class="btn">Add</button>
+            </div>
+            <div class="todo-list" id="todoList"></div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button id="clearCompleted" class="btn">Clear Completed</button>
+              <button id="clearAll" class="btn">Clear All</button>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="section-title">Notes</div>
+            <div class="todo-card notes">
+              <textarea id="notes" placeholder="Yahan apne notes likhiye — autosave hota hai"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <aside>
+          <div class="section-title">Today Summary</div>
+          <div class="todo-card">
+            <div style="font-size:14px;color:var(--muted)" id="summaryCount">0 tasks</div>
+            <div style="margin-top:10px;font-size:13px;color:var(--muted)">Tip: Press Add or hit Enter to save a task.</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="section-title">Shortcuts</div>
+            <div class="todo-card">
+              <div style="font-size:13px;color:var(--muted)">- Double click task to edit
+- Click checkbox to mark complete
+- Theme persists across reloads
+</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer>
+        <div style="font-size:13px;color:var(--muted)">Made with  — Simple client-side project</div>
+        <div style="font-size:13px;color:var(--muted)">Want it exported or turned into React? Ask!</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    
+    function $(s){return document.querySelector(s)}
+    function qs(s){return document.querySelectorAll(s)}
+
+    
+    const today = new Date();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    $('#today').textContent = today.getDate() + ' ' + months[today.getMonth()] + ' ' + today.getFullYear();
+
+    
+    const body = document.body;
+    const themeToggle = $('#themeToggle');
+    const savedTheme = localStorage.getItem('pd_theme') || 'light';
+    body.setAttribute('data-theme', savedTheme);
+    themeToggle.textContent = savedTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+    themeToggle.addEventListener('click', ()=>{
+      const cur = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      body.setAttribute('data-theme', cur);
+      localStorage.setItem('pd_theme', cur);
+      themeToggle.textContent = cur === 'light' ? 'Dark Mode' : 'Light Mode';
+    });
+
+    
+    let todos = JSON.parse(localStorage.getItem('pd_todos') || '[]');
+    const todoListEl = $('#todoList');
+    const todoInput = $('#todoInput');
+
+    function saveTodos(){ localStorage.setItem('pd_todos', JSON.stringify(todos)); renderTodos(); updateSummary(); }
+
+    function addTodo(text){ if(!text.trim()) return; todos.push({id:Date.now(),text,done:false}); saveTodos(); }
+
+    function toggleDone(id){ todos = todos.map(t=> t.id===id? {...t,done:!t.done}:t); saveTodos(); }
+    function removeTodo(id){ todos = todos.filter(t=>t.id!==id); saveTodos(); }
+    function editTodo(id,newText){ todos = todos.map(t=> t.id===id? {...t,text:newText}:t); saveTodos(); }
+
+    function renderTodos(){
+      todoListEl.innerHTML = '';
+      if(todos.length===0){ todoListEl.innerHTML = '<div style="color:var(--muted)">No tasks — add one!</div>'; return }
+      todos.forEach(t=>{
+        const item = document.createElement('div'); item.className='todo-item'+(t.done? ' completed':'');
+        item.innerHTML = `
+          <input type="checkbox" ${t.done? 'checked':''} class="todo-checkbox">
+          <div class="todo-text" style="max-width:60%">${escapeHtml(t.text)}</div>
+          <div class="todo-actions">
+            <button class="btn edit">Edit</button>
+            <button class="btn delete">Delete</button>
+          </div>
+        `;
+        
+        item.querySelector('.todo-checkbox').addEventListener('change', ()=> toggleDone(t.id));
+        item.querySelector('.delete').addEventListener('click', ()=> removeTodo(t.id));
+        item.querySelector('.edit').addEventListener('click', ()=> startEdit(item,t));
+        item.querySelector('.todo-text').addEventListener('dblclick', ()=> startEdit(item,t));
+        todoListEl.appendChild(item);
+      })
+    }
+
+    function startEdit(item,todo){
+      const textDiv = item.querySelector('.todo-text');
+      const input = document.createElement('input'); input.value = todo.text; input.style.width='100%';
+      textDiv.replaceWith(input);
+      input.focus();
+      input.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ finishEdit(input,todo.id); }});
+      input.addEventListener('blur', ()=> finishEdit(input,todo.id));
+    }
+    function finishEdit(input,id){ const v=input.value.trim(); if(v) editTodo(id,v); else removeTodo(id); }
+
+    function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    $('#addTodo').addEventListener('click', ()=>{ addTodo(todoInput.value); todoInput.value=''; todoInput.focus(); });
+    todoInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ addTodo(todoInput.value); todoInput.value=''; }});
+
+    $('#clearCompleted').addEventListener('click', ()=>{ todos = todos.filter(t=>!t.done); saveTodos(); });
+    $('#clearAll').addEventListener('click', ()=>{ if(confirm('Clear all tasks?')){ todos=[]; saveTodos(); }});
+
+    
+    function updateSummary(){ const total = todos.length; const done = todos.filter(t=>t.done).length; $('#summaryCount').textContent = `${total} tasks • ${done} completed`; }
+
+    
+    renderTodos(); updateSummary();
+
+    
+    const notesEl = $('#notes');
+    notesEl.value = localStorage.getItem('pd_notes') || '';
+    let notesTimer = null;
+    notesEl.addEventListener('input', ()=>{
+      clearTimeout(notesTimer); notesTimer = setTimeout(()=>{ localStorage.setItem('pd_notes', notesEl.value); }, 500);
+    });
+
+    
+    let workSeconds = 25*60, breakSeconds = 5*60; 
+    let remaining = workSeconds, running=false, mode='work', interval=null;
+    const timerEl = $('#timer'), modeLabel = $('#modeLabel');
+
+    function formatTime(s){ const m = Math.floor(s/60).toString().padStart(2,'0'); const sec = (s%60).toString().padStart(2,'0'); return `${m}:${sec}`; }
+    function updateTimer(){ timerEl.textContent = formatTime(remaining); modeLabel.textContent = mode==='work' ? 'Work' : 'Break'; }
+
+    function tick(){ if(remaining>0){ remaining--; updateTimer(); } else { 
+        if(mode==='work'){ mode='break'; remaining = breakSeconds; playBeep(); } else { mode='work'; remaining = workSeconds; playBeep(); }
+        updateTimer(); }
+    }
+    function playBeep(){ try{ const a=new Audio(); a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA='; a.play().catch(()=>{}); } catch(e){} }
+
+    $('#startBtn').addEventListener('click', ()=>{ if(!running){ running=true; interval=setInterval(tick,1000); }});
+    $('#pauseBtn').addEventListener('click', ()=>{ running=false; clearInterval(interval); interval=null; });
+    $('#resetBtn').addEventListener('click', ()=>{ running=false; clearInterval(interval); interval=null; mode='work'; remaining=workSeconds; updateTimer(); });
+    updateTimer();
+
+    
+    if(!localStorage.getItem('pd_initialized')){ localStorage.setItem('pd_initialized','1'); }
+
+  </script>
+</body>
+</html><practival class="html">
+  
+</practival>
